@@ -1,0 +1,108 @@
+package com.ifantastici2.webmarket.framework.controller;
+
+import com.ifantastici2.webmarket.framework.data.DataLayer;
+import com.ifantastici2.webmarket.framework.result.FailureResult;
+import com.ifantastici2.webmarket.framework.security.SecurityHelpers;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import javax.sql.DataSource;
+
+public abstract class AbstractBaseController extends HttpServlet {
+    private DataSource ds;
+    private Pattern protect;
+
+    protected abstract void processRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException;
+
+    //create your own datalayer derived class
+    protected abstract DataLayer createDataLayer(DataSource ds) throws ServletException;
+
+    //override to init other information to offer to all the servlets
+    protected void initRequest(HttpServletRequest request, DataLayer dl) {
+        String completeRequestURL = request.getRequestURL() + (request.getQueryString() != null ? "?" + request.getQueryString() : "");
+        request.setAttribute("thispageurl", completeRequestURL);
+        request.setAttribute("datalayer", dl);
+    }
+
+    //override to enforce your policy and/or change the login url
+    protected void accessCheckFailed(HttpServletRequest request, HttpServletResponse response) throws UnsupportedEncodingException, IOException {
+        String completeRequestURL = request.getRequestURL() + (request.getQueryString() != null ? "?" + request.getQueryString() : "");
+        response.sendRedirect("login?referrer=" + URLEncoder.encode(completeRequestURL, "UTF-8"));
+    }
+
+    //override to provide your login information in the request
+    protected void accessCheckSuccessful(HttpServletRequest request, HttpServletResponse response) throws UnsupportedEncodingException, IOException {
+        HttpSession s = request.getSession(false);
+        if (s != null) {
+            Map<String, Object> li = new HashMap<>();
+            request.setAttribute("logininfo", li);
+            li.put("sessionStartTs", s.getAttribute("session-start-ts"));
+            li.put("email", s.getAttribute("email"));
+            li.put("username", s.getAttribute("username"));
+            li.put("userid", s.getAttribute("userid"));
+            li.put("ip", s.getAttribute("ip"));
+            li.put("role", s.getAttribute("role"));
+        }
+    }
+
+    ////////////////////////////////////////////////
+
+    protected void processBaseRequest(HttpServletRequest request, HttpServletResponse response) {
+        this.ds = (DataSource) getServletContext().getAttribute("datasource");
+        this.protect = (Pattern) getServletContext().getAttribute("protect");
+        try (DataLayer datalayer = createDataLayer(ds)) {
+            datalayer.init();
+            initRequest(request, datalayer);
+            //questo blocco di controlli può essere usato in alternativa al SessionCheckFilter
+            //e richiede la specifica degli url-pattern delle risorse protette come init-parameters della web application
+            //this block can be used as an alternative to the SessionCheckFilter
+            //and requires the specification of the protected resources url-patterns as web application init-parameters
+            if (checkAccess(request, response)) {
+                accessCheckSuccessful(request, response);
+                processRequest(request, response);
+            } else {
+                accessCheckFailed(request, response);
+            }
+        } catch (Exception ex) {
+            handleError(ex, request, response);
+        }
+    }
+
+    protected boolean checkAccess(HttpServletRequest request, HttpServletResponse response)  {
+        HttpSession s = SecurityHelpers.checkSession(request);
+        String uri = request.getRequestURI();
+        return !(s == null && protect != null && protect.matcher(uri).find());
+    }
+
+    protected void handleError(String message, HttpServletRequest request, HttpServletResponse response) {
+        new FailureResult(getServletContext()).activate(message, request, response);
+    }
+
+    protected void handleError(Exception exception, HttpServletRequest request, HttpServletResponse response) {
+        new FailureResult(getServletContext()).activate(exception, request, response);
+    }
+
+    protected void handleError(HttpServletRequest request, HttpServletResponse response) {
+        new FailureResult(getServletContext()).activate(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processBaseRequest(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processBaseRequest(request, response);
+    }
+}

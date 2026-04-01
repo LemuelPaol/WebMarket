@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital@0;1&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Red Hat Display", sans-serif;
+}
+
+body {
+    overflow: hidden;
+    background: url("../images/sfondo.png");
+    background-size: cover;
+    background-position: center;
+}
+
+::selection {
+    background: #B3DFFFF9;
+}
+
+.container {
+    max-width: 440px;
+    padding: 0 20px;
+    margin: 170px auto;
+}
+
+.wrapper {
+    width: 100%;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0px 4px 10px 1px rgba(0,0,0,0.1);
+}
+
+.wrapper .icon {
+    color: #0E64A5F9;
+    font-size: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 20px;
+}
+
+.wrapper .title {
+    height: 90px;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    font-size: 30px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wrapper .details {
+    padding: 5px 25px 25px 25px;
+}
+
+.wrapper .details .errore {
+    font-size: 22px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.wrapper .details .link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wrapper .details .link a {
+    color: #0E64A5F9;
+    text-decoration: none;
+}
+
+.wrapper form {
+    padding: 5px 25px 25px 25px;
+}
+
+.wrapper form .row {
+    height: 45px;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.wrapper form .row input {
+    height: 100%;
+    width: 100%;
+    outline: none;
+    padding-left: 60px;
+    border-radius: 20px;
+    border: 1px solid lightgrey;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+form .row input::placeholder {
+    color: #999;
+}
+
+.wrapper form .row select {
+    height: 100%;
+    width: 100%;
+    outline: none;
+    padding-left: 60px;
+    border-radius: 20px;
+    border: 1px solid lightgrey;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.wrapper form .row i {
+    position: absolute;
+    width: 47px;
+    height: 100%;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wrapper form .button input {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 300;
+    padding-left: 0px;
+    background: #0E64A5F9;
+    border: 1px solid #0E64A5F9;
+    cursor: pointer;
+}
+
+form .button input:hover {
+    background: #0A4470F9;
+    border: 1px solid #0A4470F9;
+}
+
+.wrapper form .login-registrazione-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 17px;
+}
+
+.wrapper form .login-registrazione-link a {
+    color: #0E64A5F9;
+    text-decoration: none;
+}
+
+form .login-registrazione-link a:hover {
+    text-decoration: underline;
+}
